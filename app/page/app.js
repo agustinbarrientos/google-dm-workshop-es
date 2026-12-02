@@ -32,6 +32,23 @@ function savedWidths() {
 	}
 }
 
+/**
+ * Finds out whether the rules in workshop/rules.js keep the elevator where it is when the model is not sure enough.
+ * plan() gets a made-up answer with no confidence, a threshold of 1 and one open floor. Rules that check the threshold give no floor back.
+ * The page shows the threshold on the floors only then. Rules that fail on the made-up answer count as rules without it.
+ *
+ * @returns True when the rules use the threshold.
+ */
+function rulesUseThreshold() {
+	const floors = [ { id: 'test', number: 1, name: '', description: '', closed: false } ];
+
+	try {
+		return plan( { id: 'test', label: 'test', confidence: 0, probabilities: { test: 0 } }, floors, 1 ) === undefined;
+	} catch {
+		return false;
+	}
+}
+
 const state = {
 	// What settings.json holds: the floors, bottom first, and each model's threshold.
 	settings: await ( await fetch( '/api/settings' ) ).json(),
@@ -52,6 +69,8 @@ const state = {
 	busy: false,
 	// The last answer. The building shows it as a percentage on every floor.
 	answer: null,
+	// Whether the rules use the threshold. The building shows its mark on the floors only then.
+	usesThreshold: rulesUseThreshold(),
 	// The Console's entries, newest first.
 	log: [],
 	talk: { status: 'unsupported', hearing: '', note: '' },

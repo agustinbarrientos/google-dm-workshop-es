@@ -271,7 +271,8 @@ function consoleView( state, actions ) {
 function floorView( floor, state, threshold ) {
 	const probability = state.answer?.probabilities[ floor.id ];
 	const winner = state.answer?.label === floor.id;
-	const picked = !winner ? nothing : state.answer.confidence >= threshold ? 'yes' : 'no';
+	// The floor the model picked looks left out under the threshold only when the rules use it.
+	const picked = !winner ? nothing : !state.usesThreshold || state.answer.confidence >= threshold ? 'yes' : 'no';
 
 	return html`
 		<li>
@@ -284,7 +285,7 @@ function floorView( floor, state, threshold ) {
 				<div class="match">
 					<span class="match-track" style="--p: ${percent( probability ?? 0 )}%; --t: ${percent( threshold )}%">
 						<span class="match-fill"></span>
-						${state.current === null ? nothing : html`<span class="match-threshold"></span>`}
+						${state.current === null || !state.usesThreshold ? nothing : html`<span class="match-threshold"></span>`}
 					</span>
 					<span class="match-value">${probability === undefined ? '' : `${percent( probability )}%`}</span>
 				</div>
