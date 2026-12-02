@@ -12,7 +12,16 @@ export function plan( answer, allFloors, threshold ) {
 	// El modelo responde con el id de un piso en `label`, como 'piso_3'. find() devuelve el piso que tiene ese id.
 	const pickedFloor = allFloors.find( ( floor ) => floor.id === answer.label );
 
-	// Acá escribís las reglas en el taller. Hasta entonces el ascensor va a cualquier piso que elija el modelo.
+	// El modelo no está suficientemente seguro. El ascensor se queda.
+	if ( answer.confidence < threshold ) {
+		return;
+	}
 
+	// El piso está cerrado. El ascensor se queda.
+	if ( pickedFloor.closed ) {
+		return;
+	}
+
+	// El ascensor va al piso que eligió el modelo.
 	return pickedFloor;
 }
