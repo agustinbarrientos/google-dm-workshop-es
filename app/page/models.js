@@ -1,5 +1,6 @@
 // The two decision models of the workshop, with where each one runs, whether it is ready and how the page calls it.
 import { decide as decideLocally } from '/workshop/local-model.js';
+import { hasCode } from './written.js';
 
 /**
  * The models, in the order the Settings column lists them.
@@ -11,6 +12,9 @@ export const MODELS = {
 	local: { name: 'EmbeddingGemma', where: 'Google Chrome', logo: 'logos/chrome.svg', file: 'workshop/local-model.js' },
 	cloud: { name: 'Gemini Decision 1', where: 'AI Studio', logo: 'logos/ai-studio.svg', file: 'workshop/cloud-model.js' },
 };
+
+/** Whether decide() in workshop/local-model.js has code. The page reads the file again when it loads. */
+export const localWritten = hasCode( decideLocally );
 
 /** What Gemini Decision 1 costs, in US dollars for one million input tokens. */
 export const CLOUD_PRICE = 0.10;

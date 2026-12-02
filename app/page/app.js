@@ -1,7 +1,7 @@
 // The page has one state object, an update() that draws the screen from it and handlers that only change the state.
 import { render } from 'lit-html';
 import { MAX_FLOORS, numbered } from './floors.js';
-import { ask, canAnswer, localStatus, MODELS } from './models.js';
+import { ask, canAnswer, localStatus, localWritten, MODELS } from './models.js';
 import { plan } from '/workshop/rules.js';
 import { holdToTalk } from './talk.js';
 import { view } from './view.js';
@@ -54,6 +54,8 @@ const state = {
 	settings: await ( await fetch( '/api/settings' ) ).json(),
 	// Whether each model can answer. `local` is Chrome's word for it. `cloud` is true once the server has a key.
 	ready: { local: 'missing', cloud: false },
+	// Whether each model's decide() has code. A model whose decide() is empty can be picked. Its phrases then show the error in the Console.
+	written: { local: localWritten, cloud: false },
 	// The model the person picked. The first ready model answers until then.
 	picked: null,
 	// The floor the car is on, counted from 0 at the street, and how many floors its last trip covered.
@@ -310,6 +312,7 @@ async function check() {
 		] );
 
 		state.ready = { local, cloud: status.key };
+		state.written = { local: localWritten, cloud: status.written };
 		update();
 	} catch {
 		// The server restarts when a file changes. The next check finds it again.
