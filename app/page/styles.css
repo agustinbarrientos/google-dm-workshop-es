@@ -632,29 +632,32 @@ fieldset:disabled .switch {
 /* The building. */
 
 .building {
-	container-type: inline-size;
+	/* The strip of clouds is cut at the column's edges. The border that changes the column's width starts 1px outside. */
+	overflow: clip;
+	overflow-clip-margin: 1px;
 	/* The clouds stay over the sky and under everything else. */
 	isolation: isolate;
 	background: linear-gradient(var(--sky), #f4f7ff 62%);
 }
 
-/* The clouds drift to the right. They repeat every width of the building, and one loop moves them that far. */
+/* The clouds drift to the right. The strip is two columns wide, with the same clouds in each half. One loop moves it by one column. */
 .building::before {
 	content: '';
 	position: absolute;
-	inset: 0;
+	inset: 0 0 0 -100%;
 	z-index: -1;
 	background:
 		radial-gradient(70px 20px at 16% 11%, rgb(255 255 255 / 0.85), transparent 72%),
 		radial-gradient(110px 26px at 27% 14%, rgb(255 255 255 / 0.8), transparent 72%),
 		radial-gradient(90px 22px at 78% 7%, rgb(255 255 255 / 0.8), transparent 72%);
+	background-size: 50% 100%;
 	background-repeat: repeat-x;
 	animation: drift 120s linear infinite;
 }
 
 @keyframes drift {
 	to {
-		background-position-x: 100cqw;
+		translate: 50% 0;
 	}
 }
 
